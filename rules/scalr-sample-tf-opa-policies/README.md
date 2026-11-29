@@ -82,7 +82,7 @@ Other limitations of the port (vs. plan-based checks):
 ## Using with the Vulnesis CLI
 
 ```bash
-vulnetix scan --rule Vulnesis/community-rules
+vulnesis scan --rule Vulnesis/community-rules
 ```
 
 ## Attribution

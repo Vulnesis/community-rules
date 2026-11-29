@@ -23,7 +23,7 @@ Each `<normalized-source>` directory corresponds to one upstream repository. The
 Load the whole collection from this repository:
 
 ```bash
-vulnetix scan --rule Vulnesis/community-rules
+vulnesis scan --rule Vulnesis/community-rules
 ```
 
 The Vulnesis CLI walks every `.rego` file under `rules/` recursively, so all subdirectories are picked up automatically.

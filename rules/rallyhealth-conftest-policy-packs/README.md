@@ -52,7 +52,7 @@ Upstream-specific behavior that cannot be faithfully replicated without external
 ## Using with the Vulnesis CLI
 
 ```bash
-vulnetix scan --rule Vulnesis/community-rules
+vulnesis scan --rule Vulnesis/community-rules
 ```
 
 ## Attribution

@@ -35,7 +35,7 @@ iamleot-conftest-policies/
 
 ```bash
 # Loads and emits findings directly under the Vulnesis CLI.
-vulnetix scan --rule Vulnesis/community-rules
+vulnesis scan --rule Vulnesis/community-rules
 ```
 
 ## Attribution
