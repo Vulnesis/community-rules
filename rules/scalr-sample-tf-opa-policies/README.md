@@ -28,6 +28,10 @@ AMI owners + allow-list (SCALR-MGMT-0002/7), variable descriptions
 cloud location allow-list (SCALR-PLACE-0001), provider blacklist
 (SCALR-PROV-0001).
 
+## Template rules
+
+Most of the governance rules here are Scalr *samples*: their allow-lists and required values (resource types, regions, subnets, AMIs, instance sizes, tags, module pins) were placeholders meant to be forked and tailored. They now ship empty and report nothing until filled in: SCALR-AWS-0001, SCALR-AWS-0004, SCALR-AWS-0005, SCALR-AWS-0006 (alias allow-list half; the literal-key-ID check stays active), SCALR-AWS-0011, SCALR-MGMT-0002, SCALR-MGMT-0004, SCALR-MGMT-0006, SCALR-MGMT-0007, SCALR-MOD-0001, SCALR-MOD-0002 and SCALR-PLACE-0001. Each is tagged `template`; fork this pack and fill in the `_*` value named in the rule. See [Template rules](../../README.md#template-rules-inert-until-tailored) in the collection README.
+
 ## Layout
 
 ```

@@ -11,7 +11,7 @@ import data.vulnetix.rallyhealth.util
 metadata := {
 	"id": "PKGSEC-0001",
 	"name": "NPM packages must be published under an approved org scope",
-	"description": "`package.json` `name` must start with `@<approved-scope>/` to defend against typosquatting (fork and tailor `_approved_org_scopes`).",
+	"description": "`package.json` `name` must start with `@<approved-scope>/` to defend against typosquatting (fork and tailor `_approved_org_scopes`). Template: ships with an empty `_approved_org_scopes` and reports nothing until you fork the pack and fill it in.",
 	"help_uri": "https://docs.npmjs.com/cli/v7/using-npm/scope",
 	"languages": ["json"],
 	"severity": "medium",
@@ -22,15 +22,18 @@ metadata := {
 	"attack_technique": ["T1195.002"],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["nodejs", "package.json", "supply-chain"],
+	"tags": ["template", "nodejs", "package.json", "supply-chain"],
 }
 
-_approved_org_scopes := [
-	"myorg",
-	"myorg-private",
-]
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# (myorg, myorg-private) that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+_approved_org_scopes := []
 
 findings contains finding if {
+	count(_approved_org_scopes) > 0
 	some path, content in input.file_contents
 	packages_utils.is_package_json(path)
 	pkg := packages_utils.parse_pkg(content)
@@ -48,6 +51,7 @@ findings contains finding if {
 }
 
 findings contains finding if {
+	count(_approved_org_scopes) > 0
 	some path, content in input.file_contents
 	packages_utils.is_package_json(path)
 	pkg := packages_utils.parse_pkg(content)

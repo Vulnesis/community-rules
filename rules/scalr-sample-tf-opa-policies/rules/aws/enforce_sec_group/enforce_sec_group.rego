@@ -10,7 +10,7 @@ import data.vulnetix.scalr.tf
 metadata := {
 	"id": "SCALR-AWS-0011",
 	"name": "Resources with vpc_security_group_ids must include a required SG",
-	"description": "Any resource declaring a `vpc_security_group_ids = [...]` list must include `_required_sg`.",
+	"description": "Any resource declaring a `vpc_security_group_ids = [...]` list must include `_required_sg`. Template: ships with an empty `_required_sg` and reports nothing until you fork the pack and fill it in.",
 	"help_uri": "",
 	"languages": ["terraform"],
 	"severity": "medium",
@@ -21,12 +21,18 @@ metadata := {
 	"attack_technique": [],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["aws", "security-group"],
+	"tags": ["template", "aws", "security-group"],
 }
 
-_required_sg := "sg-0434611e67ac24e27"
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# (sg-0434611e67ac24e27) that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+_required_sg := ""
 
 findings contains finding if {
+	_required_sg != ""
 	some path, content in input.file_contents
 	tf.is_tf(path)
 	blocks := regex.find_n(`(?s)resource\s+"[^"]+"\s+"[^"]+"\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?\}`, content, -1)

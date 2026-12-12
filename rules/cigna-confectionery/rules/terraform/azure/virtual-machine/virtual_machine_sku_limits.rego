@@ -10,7 +10,7 @@ import data.vulnetix.cigna.tf
 metadata := {
 	"id": "CIGNA-TF-AZ-VM-02",
 	"name": "VMs must use an approved SKU (size)",
-	"description": "Windows/Linux VMs must set size to an approved SKU from the allowlist.",
+	"description": "Windows/Linux VMs must set size to an approved SKU from the allowlist. Template: ships with an empty `valid_vm_sizes` and reports nothing until you fork the pack and fill it in.",
 	"help_uri": "https://github.com/cigna/confectionery/tree/main/rules/terraform/azure/virtual-machine",
 	"languages": ["terraform", "hcl"],
 	"severity": "low",
@@ -21,10 +21,18 @@ metadata := {
 	"attack_technique": [],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["terraform", "azure", "virtual-machine", "sku"],
+	"tags": ["template", "terraform", "azure", "virtual-machine", "sku"],
 }
 
-valid_vm_sizes := {
+# TEMPLATE: tailor before use. Upstream shipped Cigna's own approved SKU
+# list here (see the upstream rule for it), which describes no other
+# organisation, so every VM in every repository scanned with this pack's
+# default branch risked a finding. The set now ships empty and the rule
+# reports nothing until you fork this pack and fill in your own SKUs.
+valid_vm_sizes := set()
+
+# Upstream's sample list, kept for reference only (not read by the rule).
+_upstream_sample_vm_sizes := {
 	"Standard_A1", "Standard_A1_v2", "Standard_A2_v2", "Standard_A2m_v2", "Standard_A4_v2",
 	"Standard_A4m_v2", "Standard_A8_v2",
 	"Standard_B1ls", "Standard_B1ms", "Standard_B1s", "Standard_B2ms", "Standard_B2s",
@@ -54,6 +62,7 @@ valid_vm_sizes := {
 }
 
 findings contains finding if {
+	count(valid_vm_sizes) > 0
 	some r in _all_vms
 	size := tf.string_attr(r.block, "size")
 	not valid_vm_sizes[size]

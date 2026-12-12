@@ -10,7 +10,7 @@ import data.vulnetix.scalr.tf
 metadata := {
 	"id": "SCALR-AWS-0004",
 	"name": "EC2 iam_instance_profile must be in allow-list",
-	"description": "When an `aws_instance` declares an `iam_instance_profile`, the profile name must appear in `_allowed_iam_profiles` (fork and tailor).",
+	"description": "When an `aws_instance` declares an `iam_instance_profile`, the profile name must appear in `_allowed_iam_profiles` (fork and tailor). Template: ships with an empty `_allowed_iam_profiles` and reports nothing until you fork the pack and fill it in.",
 	"help_uri": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/instance#iam_instance_profile",
 	"languages": ["terraform"],
 	"severity": "medium",
@@ -21,16 +21,18 @@ metadata := {
 	"attack_technique": [],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["aws", "ec2", "iam"],
+	"tags": ["template", "aws", "ec2", "iam"],
 }
 
-_allowed_iam_profiles := {
-	"my_iam_profile",
-	"my_iam_profile_2",
-	"my_iam_profile_3",
-}
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# (my_iam_profile, my_iam_profile_2, my_iam_profile_3) that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+_allowed_iam_profiles := set()
 
 findings contains finding if {
+	count(_allowed_iam_profiles) > 0
 	some path, content in input.file_contents
 	tf.is_tf(path)
 	some block in tf.resource_blocks(content, "aws_instance")

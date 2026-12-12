@@ -10,7 +10,7 @@ import data.vulnetix.scalr.tf
 metadata := {
 	"id": "SCALR-MGMT-0006",
 	"name": "Resources must declare required organizational tags/labels",
-	"description": "Any resource block whose provider uses `tags` (AWS, Azure) or `labels` (GCP) must declare every key in `_required_tags`.",
+	"description": "Any resource block whose provider uses `tags` (AWS, Azure) or `labels` (GCP) must declare every key in `_required_tags`. Template: ships with an empty `_required_tags` and reports nothing until you fork the pack and fill it in.",
 	"help_uri": "",
 	"languages": ["terraform"],
 	"severity": "low",
@@ -21,10 +21,15 @@ metadata := {
 	"attack_technique": [],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["terraform", "tagging", "governance"],
+	"tags": ["template", "terraform", "tagging", "governance"],
 }
 
-_required_tags := ["owner", "department"]
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# (owner, department) that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+_required_tags := []
 
 findings contains finding if {
 	some path, content in input.file_contents

@@ -47,7 +47,7 @@ rallyhealth-conftest-policy-packs/
 Upstream-specific behavior that cannot be faithfully replicated without external state is removed:
 
 - `nodejs_must_use_recent_version` no longer calls `http.send` to fetch the live Node release schedule; instead it hard-codes `_min_lts_major = 20` (adjust as Node LTS moves).
-- Configurable allow-lists (approved private registries, approved org scopes, approved publish registries, required tags) are now local `_*` locals at the top of each rule file — fork and tailor.
+- Configurable allow-lists (approved private registries, approved org scopes, approved publish registries, required tags) are now local `_*` locals at the top of each rule file. They ship empty, so CTNRSEC-0001, PKGSEC-0001, PKGSEC-0003 and AWSSEC-0005 report nothing until you fork this pack and fill them in. See [Template rules](../../README.md#template-rules-inert-until-tailored) in the collection README.
 
 ## Using with the Vulnesis CLI
 

@@ -10,7 +10,7 @@ import data.vulnetix.ricardosnyk.relations
 metadata := {
 	"id": "RICARDO-S3-TAGS-001",
 	"name": "S3 bucket must declare owner and classification tags",
-	"description": "Each `aws_s3_bucket` must declare `tags.owner` (from allowed team list) and `tags.classification` (public|internal|confidential).",
+	"description": "Each `aws_s3_bucket` must declare `tags.owner` (from allowed team list) and `tags.classification` (public|internal|confidential). Template: ships with empty `_allowed_owners` and `_allowed_classifications` and reports nothing until you fork the pack and fill them in.",
 	"help_uri": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-tagging.html",
 	"languages": ["terraform"],
 	"severity": "medium",
@@ -21,17 +21,25 @@ metadata := {
 	"attack_technique": [],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["aws", "s3", "tagging"],
+	"tags": ["template", "aws", "s3", "tagging"],
 }
 
-_allowed_owners := {"devteam1", "devteam2", "devteam3", "devteam4"}
-_allowed_classifications := {"public", "internal", "confidential"}
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# (devteam1..devteam4; public, internal, confidential) that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+# The owner and classification checks are gated on their own set.
+_allowed_owners := set()
+
+_allowed_classifications := set()
 
 findings contains finding if {
 	some path, content in input.file_contents
 	relations.is_tf(path)
 	some block in relations.resource_blocks(content, "aws_s3_bucket")
 	name := relations.resource_name(block)
+	count(_allowed_owners) > 0
 	not _valid_owner(block)
 	offset := indexof(content, block)
 	finding := {
@@ -50,6 +58,7 @@ findings contains finding if {
 	relations.is_tf(path)
 	some block in relations.resource_blocks(content, "aws_s3_bucket")
 	name := relations.resource_name(block)
+	count(_allowed_classifications) > 0
 	not _valid_classification(block)
 	offset := indexof(content, block)
 	finding := {

@@ -15,6 +15,10 @@ Compact example/starter policies for securing AWS IaC via OPA:
 
 Useful primarily as an easy-to-read template for writing new policies.
 
+## Template rules
+
+HKSF-S3-002 (required S3 tag key) is a template: the upstream values were organisation-specific placeholders, so the list ships empty and the rule reports nothing until you fork this pack and fill it in. See [Template rules](../../README.md#template-rules-inert-until-tailored) in the collection README.
+
 ## Layout
 
 ```

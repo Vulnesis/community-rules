@@ -15,7 +15,7 @@ import data.vulnetix.scalr.tf
 metadata := {
 	"id": "SCALR-PLACE-0001",
 	"name": "Cloud resources must be placed in approved regions/zones",
-	"description": "AWS `provider \"aws\" { region }`, Azure `location`, and GCP `zone` values must fall within per-provider allow-lists.",
+	"description": "AWS `provider \"aws\" { region }`, Azure `location`, and GCP `zone` values must fall within per-provider allow-lists. Template: ships with empty `_aws_regions`, `_azure_locations` and `_gcp_zones` and reports nothing until you fork the pack and fill them in.",
 	"help_uri": "",
 	"languages": ["terraform"],
 	"severity": "medium",
@@ -26,17 +26,24 @@ metadata := {
 	"attack_technique": [],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["terraform", "placement", "governance"],
+	"tags": ["template", "terraform", "placement", "governance"],
 }
 
-_aws_regions := {"us-east-1", "us-east-2"}
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# (us-east-1/2, eastus/eastus2, us-central1-a/b, us-west1-a) that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+# Each provider's check runs only once its own set is non-empty.
+_aws_regions := set()
 
-_azure_locations := {"eastus", "eastus2"}
+_azure_locations := set()
 
-_gcp_zones := {"us-central1-a", "us-central1-b", "us-west1-a"}
+_gcp_zones := set()
 
 findings contains finding if {
 	some path, content in input.file_contents
+	count(_aws_regions) > 0
 	tf.is_tf(path)
 	blocks := regex.find_n(`(?s)provider\s+"aws"\s*\{(?:[^{}]|\{[^{}]*\})*?\}`, content, -1)
 	some block in blocks
@@ -47,6 +54,7 @@ findings contains finding if {
 
 findings contains finding if {
 	some path, content in input.file_contents
+	count(_azure_locations) > 0
 	tf.is_tf(path)
 	azure_types := regex.find_n(`(?s)resource\s+"azurerm_[^"]+"\s+"[^"]+"\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?\}`, content, -1)
 	some block in azure_types
@@ -57,6 +65,7 @@ findings contains finding if {
 
 findings contains finding if {
 	some path, content in input.file_contents
+	count(_gcp_zones) > 0
 	tf.is_tf(path)
 	google_types := regex.find_n(`(?s)resource\s+"google_[^"]+"\s+"[^"]+"\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?\}`, content, -1)
 	some block in google_types
