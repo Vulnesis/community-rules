@@ -10,7 +10,7 @@ import data.vulnetix.scalr.tf
 metadata := {
 	"id": "SCALR-MOD-0001",
 	"name": "Module calls must pin versions from the approved map",
-	"description": "For each `module \"NAME\" { source = \"...\" }` whose `source` appears in `_pins`, the `version` attribute must equal the pinned value.",
+	"description": "For each `module \"NAME\" { source = \"...\" }` whose `source` appears in `_pins`, the `version` attribute must equal the pinned value. Template: ships with an empty `_pins` and reports nothing until you fork the pack and fill it in.",
 	"help_uri": "",
 	"languages": ["terraform"],
 	"severity": "medium",
@@ -21,13 +21,15 @@ metadata := {
 	"attack_technique": ["T1195"],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["terraform", "modules", "supply-chain"],
+	"tags": ["template", "terraform", "modules", "supply-chain"],
 }
 
-_pins := {
-	"terraform-aws-modules/rds/aws": "2.5.0",
-	"terraform-aws-modules/another-module": "1.0",
-}
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# ("terraform-aws-modules/rds/aws": "2.5.0", ...) that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+_pins := {}
 
 findings contains finding if {
 	some path, content in input.file_contents

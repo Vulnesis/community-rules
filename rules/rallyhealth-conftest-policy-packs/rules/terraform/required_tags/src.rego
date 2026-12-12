@@ -10,7 +10,7 @@ import data.vulnetix.rallyhealth.util
 metadata := {
 	"id": "AWSSEC-0005",
 	"name": "AWS resources must carry required organizational tags",
-	"description": "Resources that declare a `tags` block must include every key in `_minimum_required_tags`.",
+	"description": "Resources that declare a `tags` block must include every key in `_minimum_required_tags`. Template: ships with an empty `_minimum_required_tags` and reports nothing until you fork the pack and fill it in.",
 	"help_uri": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/guides/resource-tagging",
 	"languages": ["terraform"],
 	"severity": "low",
@@ -21,15 +21,15 @@ metadata := {
 	"attack_technique": [],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["aws", "tagging", "governance"],
+	"tags": ["template", "aws", "tagging", "governance"],
 }
 
-_minimum_required_tags := [
-	"owner",
-	"environment",
-	"application",
-	"costCenter",
-]
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# (owner, environment, application, costCenter) that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+_minimum_required_tags := []
 
 findings contains finding if {
 	some path, content in input.file_contents

@@ -16,7 +16,7 @@ import data.vulnetix.scalr.tf
 metadata := {
 	"id": "SCALR-MOD-0002",
 	"name": "Protected resource types must be declared via an approved module",
-	"description": "`_required_modules[resource_type] = module_source` — any matching resource block that exists without an approved `module` call sharing the same source triggers a finding.",
+	"description": "`_required_modules[resource_type] = module_source` — any matching resource block that exists without an approved `module` call sharing the same source triggers a finding. Template: ships with an empty `_required_modules` and reports nothing until you fork the pack and fill it in.",
 	"help_uri": "",
 	"languages": ["terraform"],
 	"severity": "medium",
@@ -27,10 +27,15 @@ metadata := {
 	"attack_technique": [],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["terraform", "modules", "governance"],
+	"tags": ["template", "terraform", "modules", "governance"],
 }
 
-_required_modules := {"aws_db_instance": "terraform-aws-modules/rds/aws"}
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# ("aws_db_instance": "terraform-aws-modules/rds/aws") that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+_required_modules := {}
 
 findings contains finding if {
 	some path, content in input.file_contents

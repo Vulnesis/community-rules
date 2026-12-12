@@ -10,7 +10,7 @@ import data.vulnetix.ricardosnyk.relations
 metadata := {
 	"id": "RICARDO-AZ-FN-001",
 	"name": "Azure Functions runtime must be in allowlist",
-	"description": "`azurerm_linux_function_app` / `azurerm_windows_function_app` must declare an application stack that is on the allowlist (`node_version=14` or `powershell_core_version=7`). Tailor to your policy.",
+	"description": "`azurerm_linux_function_app` / `azurerm_windows_function_app` must declare an application stack that is on the allowlist (`node_version=14` or `powershell_core_version=7`). Tailor to your policy. Template: ships with an empty `_approved_patterns` and reports nothing until you fork the pack and fill it in.",
 	"help_uri": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-versions",
 	"languages": ["terraform"],
 	"severity": "high",
@@ -21,17 +21,22 @@ metadata := {
 	"attack_technique": [],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["azure", "functions", "runtime", "terraform"],
+	"tags": ["template", "azure", "functions", "runtime", "terraform"],
 }
 
 _function_types := {"azurerm_linux_function_app", "azurerm_windows_function_app"}
 
-_approved_patterns := [
-	`application_stack\s*\{[^}]*node_version\s*=\s*"14"`,
-	`application_stack\s*\{[^}]*powershell_core_version\s*=\s*"7"`,
-]
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# (node_version = "14", powershell_core_version = "7") that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+# Each entry is a regex over the resource block, for example
+#   `application_stack\s*\{[^}]*node_version\s*=\s*"22"`
+_approved_patterns := []
 
 findings contains finding if {
+	count(_approved_patterns) > 0
 	some path, content in input.file_contents
 	relations.is_tf(path)
 	some type in _function_types

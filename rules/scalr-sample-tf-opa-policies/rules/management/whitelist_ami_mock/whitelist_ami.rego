@@ -10,7 +10,7 @@ import data.vulnetix.scalr.tf
 metadata := {
 	"id": "SCALR-MGMT-0007",
 	"name": "EC2 AMI IDs must be in the approved allow-list",
-	"description": "Any literal `ami = \"ami-...\"` on `aws_instance` or `aws_launch_template` must appear in `_allowed_amis`. References to `data.aws_ami.*` are permitted.",
+	"description": "Any literal `ami = \"ami-...\"` on `aws_instance` or `aws_launch_template` must appear in `_allowed_amis`. References to `data.aws_ami.*` are permitted. Template: ships with an empty `_allowed_amis` and reports nothing until you fork the pack and fill it in.",
 	"help_uri": "",
 	"languages": ["terraform"],
 	"severity": "medium",
@@ -21,15 +21,18 @@ metadata := {
 	"attack_technique": ["T1195"],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["aws", "ami", "supply-chain"],
+	"tags": ["template", "aws", "ami", "supply-chain"],
 }
 
-_allowed_amis := {
-	"ami-07d0cf3af28718ef8",
-	"ami-0a9b2a20d7dc001e0",
-}
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# (ami-07d0cf3af28718ef8, ami-0a9b2a20d7dc001e0) that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+_allowed_amis := set()
 
 findings contains finding if {
+	count(_allowed_amis) > 0
 	some path, content in input.file_contents
 	tf.is_tf(path)
 	some t in ["aws_instance", "aws_launch_template", "aws_launch_configuration"]

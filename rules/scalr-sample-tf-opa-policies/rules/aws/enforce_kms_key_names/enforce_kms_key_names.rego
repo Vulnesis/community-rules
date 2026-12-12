@@ -17,7 +17,7 @@ import data.vulnetix.scalr.tf
 metadata := {
 	"id": "SCALR-AWS-0006",
 	"name": "KMS-consuming resources must reference approved KMS keys",
-	"description": "Literal KMS alias values must be in `_allowed_kms_keys`, and KMS key attributes on supported resources must reference `data.aws_kms_key.*` rather than literal IDs.",
+	"description": "Literal KMS alias values must be in `_allowed_kms_keys`, and KMS key attributes on supported resources must reference `data.aws_kms_key.*` rather than literal IDs. Template: the alias allow-list half ships with an empty `_allowed_kms_keys` and reports nothing until you fork the pack and fill it in.",
 	"help_uri": "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/kms_key",
 	"languages": ["terraform"],
 	"severity": "medium",
@@ -28,13 +28,17 @@ metadata := {
 	"attack_technique": [],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["aws", "kms", "encryption"],
+	"tags": ["template", "aws", "kms", "encryption"],
 }
 
-_allowed_kms_keys := {
-	"pg-kms-key",
-	"alias-1",
-}
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# (pg-kms-key, alias-1) that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+# Only the alias allow-list check is gated; the literal-key-ID check below
+# needs no tailoring and stays active.
+_allowed_kms_keys := set()
 
 _kms_attr_keys := {
 	"aws_ebs_volume": ["kms_key_id"],
@@ -54,6 +58,7 @@ _kms_attr_keys := {
 
 findings contains finding if {
 	some path, content in input.file_contents
+	count(_allowed_kms_keys) > 0
 	tf.is_tf(path)
 	some block in tf.data_blocks(content, "aws_kms_key")
 	alias := tf.string_attr(block, "key_id")

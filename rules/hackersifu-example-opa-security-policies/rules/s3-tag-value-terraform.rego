@@ -9,7 +9,7 @@ import rego.v1
 metadata := {
 	"id": "HKSF-S3-002",
 	"name": "S3 bucket must carry a required tag",
-	"description": "Example rule: each `aws_s3_bucket` should declare a `tags` block containing an `Environment` key (tailor this in your fork).",
+	"description": "Example rule: each `aws_s3_bucket` should declare a `tags` block containing an `Environment` key (tailor this in your fork). Template: ships with an empty `_required_tag_key` and reports nothing until you fork the pack and fill it in.",
 	"help_uri": "https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html",
 	"languages": ["terraform"],
 	"severity": "low",
@@ -20,10 +20,15 @@ metadata := {
 	"attack_technique": [],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["aws", "s3", "tagging", "terraform"],
+	"tags": ["template", "aws", "s3", "tagging", "terraform"],
 }
 
-_required_tag_key := "Environment"
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# (Environment) that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+_required_tag_key := ""
 
 _is_tf(path) if endswith(lower(path), ".tf")
 
@@ -36,6 +41,7 @@ _line_of(content, offset) := line if {
 
 # Capture aws_s3_bucket blocks missing required tag key.
 findings contains finding if {
+	_required_tag_key != ""
 	some path, content in input.file_contents
 	_is_tf(path)
 	blocks := regex.find_n(`(?s)resource\s+"aws_s3_bucket"\s+"[^"]+"\s*\{[^{}]*?\}`, content, -1)

@@ -18,6 +18,10 @@ Example custom rules written for the **Snyk IaC custom-rules SDK**, covering:
 
 `lib/` contains a `relations.rego` helper and a `gcp_deprecated_runtimes.rego` data table.
 
+## Template rules
+
+RICARDO-S3-TAGS-001 (owner and classification values) and RICARDO-AZ-FN-001 (approved function runtimes) are templates: the upstream values were organisation-specific placeholders, so the lists ship empty and the rules report nothing until you fork this pack and fill them in. See [Template rules](../../README.md#template-rules-inert-until-tailored) in the collection README.
+
 ## Layout
 
 ```

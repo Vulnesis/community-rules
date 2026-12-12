@@ -48,6 +48,10 @@ ACM, API Gateway, CloudFront, CloudTrail, DynamoDB, EBS, EC2, EKS, ElastiCache, 
 
 Application Gateway, Cognitive Services, Cosmos DB, Database (MariaDB / MySQL / PostgreSQL / SQL), Databricks, Front Door, Function App, Key Vault, Log Analytics, Logic App, NAT Gateway, Public IP, Redis Cache, Storage Account, Virtual Machine, Web App.
 
+## Template rules
+
+CIGNA-TF-AZ-VM-02 (approved VM SKUs) is a template: the upstream values were organisation-specific placeholders, so the list ships empty and the rule reports nothing until you fork this pack and fill it in. See [Template rules](../../README.md#template-rules-inert-until-tailored) in the collection README.
+
 ## Input-schema compatibility
 
 Rules consume `input.file_contents` directly — a flat map `{ "path/to/file.tf": "<raw hcl>" }`. No cloud APIs, no runtime `http.send`, no preprocessor.

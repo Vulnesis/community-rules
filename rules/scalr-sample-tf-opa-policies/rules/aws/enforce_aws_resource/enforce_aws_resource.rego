@@ -10,7 +10,7 @@ import data.vulnetix.scalr.tf
 metadata := {
 	"id": "SCALR-AWS-0001",
 	"name": "Only allow-listed Terraform resource types may be declared",
-	"description": "Resources must match one of `_allowed_resources`; fork and tailor the list to your fleet.",
+	"description": "Resources must match one of `_allowed_resources`; fork and tailor the list to your fleet. Template: ships with an empty `_allowed_resources` and reports nothing until you fork the pack and fill it in.",
 	"help_uri": "",
 	"languages": ["terraform"],
 	"severity": "medium",
@@ -21,16 +21,18 @@ metadata := {
 	"attack_technique": [],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["terraform", "governance"],
+	"tags": ["template", "terraform", "governance"],
 }
 
-_allowed_resources := {
-	"aws_security_group",
-	"aws_instance",
-	"aws_s3_bucket",
-}
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# (aws_security_group, aws_instance, aws_s3_bucket) that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+_allowed_resources := set()
 
 findings contains finding if {
+	count(_allowed_resources) > 0
 	some path, content in input.file_contents
 	tf.is_tf(path)
 	blocks := regex.find_n(`(?s)resource\s+"([^"]+)"\s+"[^"]+"\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*?\}`, content, -1)

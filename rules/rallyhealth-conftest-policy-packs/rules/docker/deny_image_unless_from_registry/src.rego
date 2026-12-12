@@ -11,7 +11,7 @@ import data.vulnetix.rallyhealth.util
 metadata := {
 	"id": "CTNRSEC-0001",
 	"name": "Dockerfiles must pull from an approved private registry",
-	"description": "Each FROM image must be prefixed by one of an approved list of private registries (fork and tailor `_approved_private_registries`).",
+	"description": "Each FROM image must be prefixed by one of an approved list of private registries (fork and tailor `_approved_private_registries`). Template: ships with an empty `_approved_private_registries` and reports nothing until you fork the pack and fill it in.",
 	"help_uri": "",
 	"languages": ["dockerfile"],
 	"severity": "high",
@@ -22,15 +22,18 @@ metadata := {
 	"attack_technique": ["T1195"],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["dockerfile", "container", "supply-chain"],
+	"tags": ["template", "dockerfile", "container", "supply-chain"],
 }
 
-_approved_private_registries := [
-	"my.private.registry",
-	"other.private.registry",
-]
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# (my.private.registry, other.private.registry) that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+_approved_private_registries := []
 
 findings contains finding if {
+	count(_approved_private_registries) > 0
 	some path, content in input.file_contents
 	docker_utils.is_dockerfile(path)
 	stages := docker_utils.stage_names(content)

@@ -10,7 +10,7 @@ import data.vulnetix.scalr.tf
 metadata := {
 	"id": "SCALR-MGMT-0004",
 	"name": "VM instance sizes must match per-provider allow-list",
-	"description": "AWS `aws_instance.instance_type`, Azure `azurerm_*` `vm_size`, and GCE `google_compute_instance.machine_type` must be in `_allowed_types[provider]`.",
+	"description": "AWS `aws_instance.instance_type`, Azure `azurerm_*` `vm_size`, and GCE `google_compute_instance.machine_type` must be in `_allowed_types[provider]`. Template: ships with empty `_aws_types`, `_azure_sizes` and `_gcp_machines` and reports nothing until you fork the pack and fill them in.",
 	"help_uri": "",
 	"languages": ["terraform"],
 	"severity": "low",
@@ -21,17 +21,24 @@ metadata := {
 	"attack_technique": [],
 	"cvssv4": "",
 	"cwss": "",
-	"tags": ["terraform", "governance"],
+	"tags": ["template", "terraform", "governance"],
 }
 
-_aws_types := {"t2.nano", "t2.micro"}
+# TEMPLATE: tailor before use. Upstream shipped sample values here
+# (t2.nano/t2.micro, Standard_A0/A1, n1-standard-1/2) that describe no real environment, so every
+# repository scanned with this pack's default branch was flagged. The value
+# now ships empty and the rule reports nothing until you fork this pack and
+# fill it in with your organisation's own values.
+# Each provider's check runs only once its own set is non-empty.
+_aws_types := set()
 
-_azure_sizes := {"Standard_A0", "Standard_A1"}
+_azure_sizes := set()
 
-_gcp_machines := {"n1-standard-1", "n1-standard-2"}
+_gcp_machines := set()
 
 findings contains finding if {
 	some path, content in input.file_contents
+	count(_aws_types) > 0
 	tf.is_tf(path)
 	some block in tf.resource_blocks(content, "aws_instance")
 	val := tf.string_attr(block, "instance_type")
@@ -41,6 +48,7 @@ findings contains finding if {
 
 findings contains finding if {
 	some path, content in input.file_contents
+	count(_azure_sizes) > 0
 	tf.is_tf(path)
 	some t in ["azurerm_virtual_machine", "azurerm_windows_virtual_machine", "azurerm_linux_virtual_machine"]
 	some block in tf.resource_blocks(content, t)
@@ -51,6 +59,7 @@ findings contains finding if {
 
 findings contains finding if {
 	some path, content in input.file_contents
+	count(_gcp_machines) > 0
 	tf.is_tf(path)
 	some block in tf.resource_blocks(content, "google_compute_instance")
 	val := tf.string_attr(block, "machine_type")
