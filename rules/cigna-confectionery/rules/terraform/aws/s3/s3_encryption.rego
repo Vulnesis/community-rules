@@ -26,7 +26,7 @@ metadata := {
 
 findings contains finding if {
 	some r in tf.resources("aws_s3_bucket")
-	not _has_valid_sse(r.block)
+	not _has_valid_sse(r)
 	finding := {
 		"rule_id": metadata.id,
 		"message": sprintf("S3 bucket %q is missing server_side_encryption_configuration with AES256 or aws:kms.", [r.name]),
@@ -38,7 +38,18 @@ findings contains finding if {
 	}
 }
 
-_has_valid_sse(block) if {
-	some outer in tf.sub_blocks(block, "server_side_encryption_configuration")
-	regex.match(`sse_algorithm\s*=\s*"(AES256|aws:kms)"`, outer)
+_valid_alg := `sse_algorithm\s*=\s*"(AES256|aws:kms)"`
+
+# The inline form, deprecated since AWS provider v4.
+_has_valid_sse(r) if {
+	some outer in tf.sub_blocks(r.block, "server_side_encryption_configuration")
+	regex.match(_valid_alg, outer)
+}
+
+# The separate aws_s3_bucket_server_side_encryption_configuration resource,
+# the form provider v4 and later expect, pointing back at this bucket.
+_has_valid_sse(r) if {
+	some sse in tf.resources("aws_s3_bucket_server_side_encryption_configuration")
+	regex.match(sprintf(`bucket\s*=\s*aws_s3_bucket\.%s\.(id|bucket)\b`, [r.name]), sse.block)
+	regex.match(_valid_alg, sse.block)
 }
