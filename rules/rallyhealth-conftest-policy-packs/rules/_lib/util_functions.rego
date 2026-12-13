@@ -20,8 +20,9 @@ resource_name(block) := name if {
 	name := trim(captures[1], `"`)
 }
 
+# A resource body may nest blocks three deep (rule { apply_server_side_encryption_by_default { } }).
 resource_blocks(content, type) := blocks if {
-	pattern := sprintf(`(?s)resource\s+"%s"\s+"[^"]+"\s*\{(?:[^{}]|\{[^{}]*\})*?\}`, [type])
+	pattern := sprintf(`(?s)resource\s+"%s"\s+"[^"]+"\s*\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*?\}`, [type])
 	blocks := regex.find_n(pattern, content, -1)
 }
 
